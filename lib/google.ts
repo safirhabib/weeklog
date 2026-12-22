@@ -18,6 +18,12 @@ export function redirectUri(request: Request): string {
   return `${url.origin}/api/google/callback`;
 }
 
+export function publicOrigin(request: Request): string {
+  const configured = process.env.GOOGLE_REDIRECT_URI?.trim();
+  if (configured) return new URL(configured).origin;
+  return new URL(request.url).origin;
+}
+
 export function googleAuthUrl(request: Request, state: string): string {
   const params = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID!.trim(),

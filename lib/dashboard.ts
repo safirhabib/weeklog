@@ -184,6 +184,7 @@ export async function loadDashboard(): Promise<DashboardPayload> {
     weekLabel: `${formatDayLabel(weekStart, timeZone)} – ${formatDayLabel(weekEnd, timeZone)}`,
     source: settings.source,
     googleConfigured: googleConfigured(),
+    googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() || null,
     googleEmail: settings.google_email,
     lastSyncAt: settings.last_sync_at,
     lastSyncLabel: settings.last_sync_at

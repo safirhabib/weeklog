@@ -44,17 +44,25 @@ npm run lint
 
 1. In Google Cloud, create a project and enable the Google Tasks API.
 2. Create an OAuth client of type Web application.
-3. Add this authorized redirect URI:
+3. Add the authorized redirect URI that matches how you open Weeklog.
+
+   Local development:
 
    `http://127.0.0.1:43187/api/google/callback`
 
-   If the app is hosted elsewhere, use that host instead, for example `http://100.71.165.69:43187/api/google/callback`.
+   A hosted copy needs HTTPS, and Google rejects a raw IP address. On a Tailscale machine that serves Weeklog over HTTPS, use the machine's MagicDNS name:
+
+   `https://<machine>.<tailnet>.ts.net/api/google/callback`
+
+   Keep the Google Cloud app in Testing and add your Google account as a test user. `ts.net` cannot be verified as an authorized domain you own.
 
 4. Set these environment variables before starting the app:
 
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET`
-   - `GOOGLE_REDIRECT_URI` if the app is not served from `http://127.0.0.1:43187`
+   - `GOOGLE_REDIRECT_URI` set to the same redirect URI registered in Google Cloud
+
+The redirect URI in the environment, the URI in Google Cloud, and the address in the browser must be the same host. Opening Weeklog at `http://100.71.165.69:43187` cannot complete Google sign-in.
 
 Weeklog requests read-only Tasks access. The refresh token is stored in the app database and is never sent to the browser.
 

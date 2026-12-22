@@ -53,6 +53,7 @@ export type DashboardPayload = {
   weekLabel: string;
   source: TaskSource;
   googleConfigured: boolean;
+  googleRedirectUri: string | null;
   googleEmail: string | null;
   lastSyncAt: string | null;
   lastSyncLabel: string | null;

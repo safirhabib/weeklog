@@ -452,6 +452,13 @@ export function Dashboard() {
                 You will sign in with Google and approve Tasks access. The refresh token stays
                 on the server.
               </p>
+              {data.googleRedirectUri ? (
+                <p className="text-sm text-muted-foreground">
+                  In the Google Cloud OAuth client, add this authorized redirect URI, then open
+                  Weeklog at that same host:{" "}
+                  <span className="break-all font-medium text-foreground">{data.googleRedirectUri}</span>
+                </p>
+              ) : null}
               <Button nativeButton={false} render={<a href="/api/google/connect" />}>
                 Continue to Google
               </Button>

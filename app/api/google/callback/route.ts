@@ -1,4 +1,5 @@
-import { saveGoogleConnection } from "@/lib/google";
+import { NextResponse } from "next/server";
+import { publicOrigin, saveGoogleConnection } from "@/lib/google";
 import { runSync } from "@/lib/sync";
 
 function readCookie(request: Request, name: string): string | null {
@@ -8,17 +9,24 @@ function readCookie(request: Request, name: string): string | null {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
 }
 
+function clearStateCookie(response: NextResponse) {
+  response.cookies.set("weeklog_oauth_state", "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const expected = readCookie(request, "weeklog_oauth_state");
+  const origin = publicOrigin(request);
   const fail = (reason: string) => {
-    const response = Response.redirect(new URL(`/?google=${reason}`, request.url));
-    response.headers.append(
-      "set-cookie",
-      "weeklog_oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
-    );
+    const response = NextResponse.redirect(new URL(`/?google=${reason}`, origin));
+    clearStateCookie(response);
     return response;
   };
 
@@ -33,10 +41,7 @@ export async function GET(request: Request) {
     return fail("failed");
   }
 
-  const response = Response.redirect(new URL("/?google=connected", request.url));
-  response.headers.append(
-    "set-cookie",
-    "weeklog_oauth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
-  );
+  const response = NextResponse.redirect(new URL("/?google=connected", origin));
+  clearStateCookie(response);
   return response;
 }
