@@ -68,6 +68,20 @@ Weeklog requests read-only Tasks access. The refresh token is stored in the app 
 
 While the app is running, it syncs on startup, when the dashboard is opened after 15 minutes, when you press **Sync now**, and every 15 minutes in the background. `POST /api/sync` can also be called from a local scheduler.
 
+## Weekly report emails
+
+Add recipient addresses on the dashboard. After Google Tasks is connected, Weeklog emails the previous week's completed and missed tasks every Monday at 8:00 a.m. in the app time zone. **Send this week now** mails the current week immediately.
+
+The homelab sends those messages through SMTP. Set these environment variables and restart Weeklog:
+
+- `SMTP_HOST`
+- `SMTP_PORT` (`587` unless the server requires another port)
+- `SMTP_USER`
+- `SMTP_PASS`
+- `SMTP_FROM`
+
+If those are unset and `/usr/sbin/sendmail` exists, Weeklog uses that instead.
+
 ## Publish
 
 The app declares a Postgres database in `cursor-app.json`. On a published host, `DATABASE_URL` is provided by the platform. Locally, leave `DATABASE_URL` unset so the app uses PGlite.

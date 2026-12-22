@@ -71,6 +71,17 @@ export function formatSyncTime(iso: string, timeZone: string): string {
   }).format(new Date(iso));
 }
 
+export function zonedHour(instant: Date, timeZone: string): number {
+  const hour = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    hourCycle: "h23",
+  })
+    .formatToParts(instant)
+    .find((part) => part.type === "hour")?.value;
+  return Number(hour);
+}
+
 export function googleDueDate(due: string | undefined): string | null {
   if (!due) return null;
   const match = /^(\d{4}-\d{2}-\d{2})/.exec(due);

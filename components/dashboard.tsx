@@ -18,6 +18,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -64,6 +66,7 @@ export function Dashboard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [connectOpen, setConnectOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
 
   const load = useCallback(async () => {
     const response = await fetch("/api/dashboard", { cache: "no-store" });
@@ -122,8 +125,10 @@ export function Dashboard() {
       const payload = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(payload.error || `${label} failed`);
       await load();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : `${label} failed`);
+      return false;
     } finally {
       setBusy(null);
     }
@@ -386,6 +391,104 @@ export function Dashboard() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Weekly report emails</CardTitle>
+          <CardDescription>
+            Monday at 8:00 a.m. in the app time zone, Weeklog emails last week&apos;s completed
+            and missed tasks to these addresses. Automatic sends start after Google Tasks is
+            connected.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <form
+            className="flex flex-col gap-2 sm:flex-row sm:items-end"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const next = email.trim();
+              if (!next) return;
+              void runAction("Add email", () =>
+                fetch("/api/recipients", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ email: next }),
+                }),
+              ).then((saved) => {
+                if (saved) setEmail("");
+              });
+            }}
+          >
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Label htmlFor="report-email">Email address</Label>
+              <Input
+                id="report-email"
+                type="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={busy !== null || email.trim() === ""}>
+              {busy === "Add email" ? "Adding…" : "Add email"}
+            </Button>
+          </form>
+
+          {data.reportRecipients.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No report emails yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {data.reportRecipients.map((recipient) => (
+                <li
+                  key={recipient}
+                  className="flex flex-col gap-2 rounded-lg border border-border/70 px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="break-all text-sm">{recipient}</span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy !== null}
+                    onClick={() =>
+                      runAction("Remove email", () =>
+                        fetch("/api/recipients", {
+                          method: "DELETE",
+                          headers: { "content-type": "application/json" },
+                          body: JSON.stringify({ email: recipient }),
+                        }),
+                      )
+                    }
+                  >
+                    Remove
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Button
+              variant="outline"
+              disabled={busy !== null || data.reportRecipients.length === 0 || !data.mailConfigured}
+              onClick={() =>
+                runAction("Send report", () => fetch("/api/reports/send", { method: "POST" }))
+              }
+            >
+              {busy === "Send report" ? "Sending…" : "Send this week now"}
+            </Button>
+            <p className="text-sm text-muted-foreground">{data.mailStatus}</p>
+          </div>
+          {data.lastReportLabel ? (
+            <p className="text-sm text-muted-foreground">{data.lastReportLabel}</p>
+          ) : null}
+          {data.lastReportError ? (
+            <Alert variant="destructive">
+              <AlertTitle>The last report did not send</AlertTitle>
+              <AlertDescription>{data.lastReportError}</AlertDescription>
+            </Alert>
+          ) : null}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

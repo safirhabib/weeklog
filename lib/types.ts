@@ -55,6 +55,11 @@ export type DashboardPayload = {
   googleConfigured: boolean;
   googleRedirectUri: string | null;
   googleEmail: string | null;
+  reportRecipients: string[];
+  mailConfigured: boolean;
+  mailStatus: string;
+  lastReportLabel: string | null;
+  lastReportError: string | null;
   lastSyncAt: string | null;
   lastSyncLabel: string | null;
   lastSyncStatus: string | null;

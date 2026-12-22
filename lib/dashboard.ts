@@ -16,6 +16,9 @@ import {
 } from "./dates";
 import { sql } from "./db";
 import { googleConfigured } from "./google";
+import { mailStatus } from "./mail";
+import { listRecipients } from "./recipients";
+import { latestReportStatus } from "./report";
 import { ensureReady } from "./sync";
 import { getSettings } from "./settings";
 import type { DashboardPayload, StoredTask, TaskView } from "./types";
@@ -54,6 +57,8 @@ function rate(onTime: number, missed: number): number | null {
 export async function loadDashboard(): Promise<DashboardPayload> {
   await ensureReady();
   const settings = await getSettings();
+  const mail = await mailStatus();
+  const report = await latestReportStatus();
   const timeZone = settings.timezone;
   const today = calendarDate(new Date(), timeZone);
   const weekStart = startOfWeek(today);
@@ -186,6 +191,11 @@ export async function loadDashboard(): Promise<DashboardPayload> {
     googleConfigured: googleConfigured(),
     googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() || null,
     googleEmail: settings.google_email,
+    reportRecipients: await listRecipients(),
+    mailConfigured: mail.configured,
+    mailStatus: mail.detail,
+    lastReportLabel: report.label,
+    lastReportError: report.error,
     lastSyncAt: settings.last_sync_at,
     lastSyncLabel: settings.last_sync_at
       ? formatSyncTime(settings.last_sync_at, timeZone)
