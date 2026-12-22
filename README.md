@@ -24,7 +24,16 @@ npm run dev
 
 The dev server listens on [http://127.0.0.1:43187](http://127.0.0.1:43187).
 
-Until Google is connected, Weeklog loads a sample week so the dashboard, missed-task list, and statistics can be used immediately. Local history is stored in `.pglite/`.
+Until Google is connected, Weeklog loads a sample week so the dashboard, missed-task list, and statistics can be used immediately. Local history is stored in `.pglite/`. Set `PGLITE_DIR` to keep that folder somewhere else.
+
+To serve a built copy:
+
+```bash
+npm run build
+npx next start -H 0.0.0.0 -p 43187
+```
+
+`next start` uses the same `.pglite/` folder, so a restart keeps the week.
 
 ```bash
 npm test
@@ -38,6 +47,8 @@ npm run lint
 3. Add this authorized redirect URI:
 
    `http://127.0.0.1:43187/api/google/callback`
+
+   If the app is hosted elsewhere, use that host instead, for example `http://100.71.165.69:43187/api/google/callback`.
 
 4. Set these environment variables before starting the app:
 
